@@ -9,11 +9,22 @@
 <body>
 
 <header>
-  <h1>🍻 No4 – Schemaläggning</h1>
+  <div class="header-top">
+    <h1 data-i18n="headerTitle">🍻 No4 – Schemaläggning</h1>
+    
+    <!-- Språkväljare med flaggor -->
+    <div class="lang-switcher" id="langSwitcher">
+      <button type="button" class="lang-current" id="currentLangBtn" title="Byt språk / Change language">🇸🇪</button>
+      <div class="lang-dropdown" id="langDropdown">
+        <button type="button" class="lang-option" id="otherLangBtn" data-lang="en">🇬🇧</button>
+      </div>
+    </div>
+  </div>
+
   <nav id="tabs">
-    <button class="tab-btn active" data-tab="form">Fyll i formulär</button>
-    <button class="tab-btn" data-tab="schedule">Schema</button>
-    <button class="tab-btn" data-tab="barlaget">Barlaget</button>
+    <button class="tab-btn active" data-tab="form" data-i18n="tabForm">Fyll i formulär</button>
+    <button class="tab-btn" data-tab="schedule" data-i18n="tabSchedule">Schema</button>
+    <button class="tab-btn" data-tab="barlaget" data-i18n="tabTeam">Barlaget</button>
     <button class="tab-btn" data-tab="admin">Admin</button>
   </nav>
 </header>
@@ -27,56 +38,55 @@
       <p id="form-subtitle" class="muted"></p>
 
       <form id="availabilityForm">
-        <label>Ditt namn *</label>
+        <label data-i18n="labelName">Ditt namn *</label>
         <select id="nameSelect" required></select>
 
-        <label>Hur många pass vill du jobba denna månad? *</label>
-        <p class="muted small">Frikort får nyttjas 1 gång per termin – motivera nedan om du väljer frikort.</p>
+        <label data-i18n="labelShifts">Hur många pass vill du jobba denna månad? *</label>
+        <p class="muted small" data-i18n="frikortDesc">Frikort får nyttjas 1 gång per termin – motivera nedan om du väljer frikort.</p>
         <div class="radio-group" id="shiftsGroup">
-          <label><input type="radio" name="shifts" value="1" checked /> 1 pass (Standard)</label>
-          <label><input type="radio" name="shifts" value="2" /> 2 pass</label>
-          <label><input type="radio" name="shifts" value="3+" /> 3+ pass</label>
-          <label><input type="radio" name="shifts" value="frikort" /> Frikort</label>
+          <label><input type="radio" name="shifts" value="1" checked /> <span data-i18n="shift1">1 pass (Standard)</span></label>
+          <label><input type="radio" name="shifts" value="2" /> <span data-i18n="shift2">2 pass</span></label>
+          <label><input type="radio" name="shifts" value="3+" /> <span data-i18n="shift3">3+ pass</span></label>
+          <label><input type="radio" name="shifts" value="frikort" /> <span data-i18n="shiftFrikort">Frikort</span></label>
         </div>
 
         <div id="frikortMotivering" style="display:none;">
-          <label>Motivering för frikort</label>
+          <label data-i18n="labelFrikortReason">Motivering för frikort</label>
           <textarea id="frikortText" rows="2"></textarea>
         </div>
 
-        <label>Vilka kvällar kan du INTE jobba? *</label>
-        <p class="muted small">Bocka i de datum du inte kan jobba.</p>
+        <label data-i18n="labelUnavailable">Vilka kvällar kan du INTE jobba? *</label>
+        <p class="muted small" data-i18n="unavailableDesc">Bocka i de datum du inte kan jobba.</p>
         <div id="dateCheckboxes" class="checkbox-group"></div>
 
-        <button type="submit" class="btn-primary">Skicka in min tillgänglighet</button>
+        <button type="submit" class="btn-primary" data-i18n="btnSubmit">Skicka in min tillgänglighet</button>
         <p id="formStatus" class="status"></p>
       </form>
     </div>
 
     <div class="card" id="formClosedMsg" style="display:none;">
-      <h2>Formuläret är stängt</h2>
-      <p class="muted">Formuläret är endast öppet mellan den 1:a och 20:e varje månad. Schemat för nästa månad slumpas den 21:a.</p>
+      <h2 data-i18n="formClosedTitle">Formuläret är stängt</h2>
+      <p class="muted" data-i18n="formClosedText">Formuläret är endast öppet mellan den 1:a och 20:e varje månad. Schemat för nästa månad slumpas den 21:a.</p>
     </div>
   </section>
 
   <!-- ================= FLIK 2: SCHEMA ================= -->
-  <!-- ================= FLIK 2: SCHEMA ================= -->
   <section id="tab-schedule" class="tab-content">
     <div class="card" style="margin-bottom: 15px;">
-      <label for="scheduleMonthSelect">Välj månad:</label>
+      <label for="scheduleMonthSelect" data-i18n="labelSelectMonth">Välj månad:</label>
       <select id="scheduleMonthSelect"></select>
     </div>
 
     <div id="scheduleWrapper">
       <div id="selectedMonthBlock" class="month-block"></div>
     </div>
-  </section>  
+  </section>
 
   <!-- ================= FLIK 3: BARLAGET ================= -->
   <section id="tab-barlaget" class="tab-content">
     <div class="card">
       <div class="section-header-inline">
-        <h2>Serveringsansvariga</h2>
+        <h2 data-i18n="titleSA">Serveringsansvariga</h2>
         <button type="button" class="btn-icon" id="addSaBtn" title="Lägg till Serveringsansvarig">+</button>
       </div>
       <ul class="team-list" id="saList"></ul>
@@ -84,7 +94,7 @@
 
     <div class="card">
       <div class="section-header-inline">
-        <h2>Hela Barlaget</h2>
+        <h2 data-i18n="titleAllBar">Hela Barlaget</h2>
         <button type="button" class="btn-icon" id="addBarBtn" title="Lägg till Barlagare">+</button>
       </div>
       <ul class="team-list" id="barList"></ul>

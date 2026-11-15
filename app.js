@@ -39,11 +39,162 @@ let currentSA = [...SERVERINGSANSVARIGA];
 let currentAlla = [...ALLA_BARLAGARE];
 
 /* ============================================================
+   1B. SPRÅKHANTERING (SVENSKA / ENGELSKA)
+   ============================================================ */
+let currentLang = "sv";
+
+const TRANSLATIONS = {
+  sv: {
+    headerTitle: "🍻 No4 – Schemaläggning",
+    tabForm: "Fyll i formulär",
+    tabSchedule: "Schema",
+    tabTeam: "Barlaget",
+    formTitlePrefix: "Formulär – ",
+    formSubtitle: "Svara eller ändra ditt svar innan den 20:e denna månad. Om du inte svarar antas du vilja jobba 1 pass och vara tillgänglig alla datum.",
+    labelName: "Ditt namn *",
+    selectNamePlaceholder: "Välj ditt namn...",
+    labelShifts: "Hur många pass vill du jobba denna månad? *",
+    frikortDesc: "Frikort får nyttjas 1 gång per termin – motivera nedan om du väljer frikort.",
+    shift1: "1 pass (Standard)",
+    shift2: "2 pass",
+    shift3: "3+ pass",
+    shiftFrikort: "Frikort",
+    labelFrikortReason: "Motivering för frikort",
+    labelUnavailable: "Vilka kvällar kan du INTE jobba? *",
+    unavailableDesc: "Bocka i de datum du inte kan jobba.",
+    availableAllLabel: "Jag kan jobba ALLA datum :D",
+    btnSubmit: "Skicka in min tillgänglighet",
+    statusFetching: "Hämtar ditt tidigare svar...",
+    statusLoaded: "ℹ️ Ditt tidigare inskickade svar har laddats in. Du kan ändra och skicka in igen.",
+    statusSaving: "Sparar...",
+    statusSaved: "✅ Ditt svar har sparats/uppdaterats!",
+    statusError: "❌ Något gick fel, försök igen.",
+    formClosedTitle: "Formuläret är stängt",
+    formClosedText: "Formuläret är endast öppet mellan den 1:a och 20:e varje månad. Schemat för nästa månad slumpas den 21:a.",
+    labelSelectMonth: "Välj månad:",
+    loadingSchedule: "Laddar schema...",
+    nextMonthPublished: "Nästa månads schema publiceras den 21:a.",
+    noScheduleAvailable: "Inget schema tillgängligt för denna månad.",
+    roleSA: "Serveringsansvarig",
+    roleBar: "Barlagare",
+    unassigned: "Ej tillsatt",
+    titleSA: "Serveringsansvariga",
+    titleAllBar: "Hela Barlaget",
+    promptAddSA: "Ange namn på ny Serveringsansvarig:",
+    promptAddBar: "Ange namn på ny Barlagare:",
+    confirmRemoveSA: (name) => `Vill du ta bort ${name} från Serveringsansvariga?`,
+    confirmRemoveBar: (name) => `Vill du ta bort ${name} från Hela Barlaget?`,
+    months: ["januari","februari","mars","april","maj","juni","juli","augusti","september","oktober","november","december"],
+    weekdays: ["söndag","måndag","tisdag","onsdag","torsdag","fredag","lördag"]
+  },
+  en: {
+    headerTitle: "🍻 No4 – Scheduling",
+    tabForm: "Fill in form",
+    tabSchedule: "Schedule",
+    tabTeam: "Bar Team",
+    formTitlePrefix: "Form – ",
+    formSubtitle: "Submit or edit your response before the 20th of this month. If you don't respond, it is assumed you want 1 shift and are available on all dates.",
+    labelName: "Your name *",
+    selectNamePlaceholder: "Select your name...",
+    labelShifts: "How many shifts do you want to work this month? *",
+    frikortDesc: "A 'Frikort' (pass) can be used once per semester – provide a reason below if selected.",
+    shift1: "1 shift (Default)",
+    shift2: "2 shifts",
+    shift3: "3+ shifts",
+    shiftFrikort: "Frikort (Skip month)",
+    labelFrikortReason: "Reason for frikort",
+    labelUnavailable: "Which evenings can you NOT work? *",
+    unavailableDesc: "Check the dates you are unavailable to work.",
+    availableAllLabel: "I can work ALL dates :D",
+    btnSubmit: "Submit my availability",
+    statusFetching: "Fetching your previous response...",
+    statusLoaded: "ℹ️ Your previous response has been loaded. You can edit and submit again.",
+    statusSaving: "Saving...",
+    statusSaved: "✅ Your response has been saved/updated!",
+    statusError: "❌ Something went wrong, please try again.",
+    formClosedTitle: "The form is closed",
+    formClosedText: "The form is only open between the 1st and 20th of each month. Next month's schedule is generated on the 21st.",
+    labelSelectMonth: "Select month:",
+    loadingSchedule: "Loading schedule...",
+    nextMonthPublished: "Next month's schedule will be published on the 21st.",
+    noScheduleAvailable: "No schedule available for this month.",
+    roleSA: "Serving Manager",
+    roleBar: "Bartender",
+    unassigned: "Unassigned",
+    titleSA: "Serving Managers",
+    titleAllBar: "Full Bar Team",
+    promptAddSA: "Enter name of new Serving Manager:",
+    promptAddBar: "Enter name of new Bar Team member:",
+    confirmRemoveSA: (name) => `Do you want to remove ${name} from Serving Managers?`,
+    confirmRemoveBar: (name) => `Do you want to remove ${name} from the Bar Team?`,
+    months: ["January","February","March","April","May","June","July","August","September","October","November","December"],
+    weekdays: ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]
+  }
+};
+
+function t(key) {
+  return TRANSLATIONS[currentLang][key];
+}
+
+function initLanguageSwitcher() {
+  const currentBtn = document.getElementById("currentLangBtn");
+  const dropdown = document.getElementById("langDropdown");
+  const otherBtn = document.getElementById("otherLangBtn");
+
+  // Visa/dölj andra flaggan vid klick på aktiva flaggan
+  currentBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    dropdown.classList.toggle("show");
+  });
+
+  // Stäng dropdown om man klickar utanför
+  document.addEventListener("click", () => {
+    dropdown.classList.remove("show");
+  });
+
+  // Byt språk vid klick på den andra flaggan
+  otherBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const newLang = otherBtn.dataset.lang;
+    setLanguage(newLang);
+    dropdown.classList.remove("show");
+  });
+}
+
+function setLanguage(lang) {
+  currentLang = lang;
+  document.documentElement.lang = lang;
+
+  const currentBtn = document.getElementById("currentLangBtn");
+  const otherBtn = document.getElementById("otherLangBtn");
+
+  if (lang === "sv") {
+    currentBtn.textContent = "🇸🇪";
+    otherBtn.textContent = "🇬🇧";
+    otherBtn.dataset.lang = "en";
+  } else {
+    currentBtn.textContent = "🇬🇧";
+    otherBtn.textContent = "🇸🇪";
+    otherBtn.dataset.lang = "sv";
+  }
+
+  // Uppdatera alla statiska HTML-element med data-i18n
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.getAttribute("data-i18n");
+    if (TRANSLATIONS[lang][key]) {
+      el.textContent = TRANSLATIONS[lang][key];
+    }
+  });
+
+  // Uppdatera dynamiska delar i flikarna Formulär, Schema och Barlaget
+  updateFormLanguage();
+  updateScheduleLanguage();
+  renderBarlagetLists();
+}
+
+/* ============================================================
    2. HJÄLPFUNKTIONER FÖR DATUM/MÅNADER
    ============================================================ */
-const MONTH_NAMES = ["januari","februari","mars","april","maj","juni","juli","augusti","september","oktober","november","december"];
-const WEEKDAY_NAMES = ["söndag","måndag","tisdag","onsdag","torsdag","fredag","lördag"];
-
 function todayDate() { return new Date(); }
 
 function monthKey(date) {
@@ -52,7 +203,7 @@ function monthKey(date) {
 
 function monthKeyToName(key) {
   const [y, m] = key.split("-").map(Number);
-  return `${MONTH_NAMES[m - 1]} ${y}`;
+  return `${t("months")[m - 1]} ${y}`;
 }
 
 function addMonthsToKey(key, delta) {
@@ -66,12 +217,15 @@ function getShiftDatesInMonth(key) {
   const [y, m] = key.split("-").map(Number);
   const dates = [];
   const d = new Date(y, m - 1, 1);
+  const weekdays = t("weekdays");
+
   while (d.getMonth() === m - 1) {
     const day = d.getDay();
     if (day === 3 || day === 5) {
+      const wdName = weekdays[day];
       dates.push({
         iso: `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`,
-        label: `${WEEKDAY_NAMES[day][0].toUpperCase()}${WEEKDAY_NAMES[day].slice(1)} ${d.getDate()}/${d.getMonth()+1}`,
+        label: `${wdName[0].toUpperCase()}${wdName.slice(1)} ${d.getDate()}/${d.getMonth()+1}`,
         weekday: day === 3 ? "onsdag" : "fredag"
       });
     }
@@ -83,7 +237,7 @@ function getShiftDatesInMonth(key) {
 function formatDateNice(iso) {
   const [y, m, d] = iso.split("-").map(Number);
   const date = new Date(y, m - 1, d);
-  const wd = WEEKDAY_NAMES[date.getDay()];
+  const wd = t("weekdays")[date.getDay()];
   return `${wd.charAt(0).toUpperCase() + wd.slice(1)} ${d}/${m}`;
 }
 
@@ -106,35 +260,29 @@ const today = todayDate();
 const currentKey = monthKey(today);
 const formTargetMonth = addMonthsToKey(currentKey, 1);
 
-function initForm() {
+function updateFormLanguage() {
   const dayOfMonth = today.getDate();
-  const formCard = document.getElementById("formCard");
-  const formClosedMsg = document.getElementById("formClosedMsg");
+  if (dayOfMonth > 20) return;
 
-  // Formuläret är öppet mellan 1:a och 20:e
-  if (dayOfMonth > 20) {
-    formCard.style.display = "none";
-    formClosedMsg.style.display = "block";
-    return;
-  }
+  document.getElementById("form-title").textContent = `${t("formTitlePrefix")}${monthKeyToName(formTargetMonth)}`;
+  document.getElementById("form-subtitle").textContent = t("formSubtitle");
 
-  formCard.style.display = "block";
-  formClosedMsg.style.display = "none";
-
-  document.getElementById("form-title").textContent = `Formulär – ${monthKeyToName(formTargetMonth)}`;
-  document.getElementById("form-subtitle").textContent = `Svara eller ändra ditt svar innan den 20:e denna månad. Om du inte svarar antas du vilja jobba 1 pass och vara tillgänglig alla datum.`;
+  // Spara eventuella redan ikryssade rutor innan listan ritas om
+  const allChecked = document.getElementById("availableAll")?.checked || false;
+  const checkedDates = Array.from(document.querySelectorAll(".dateCheck:checked")).map(cb => cb.value);
 
   const dates = getShiftDatesInMonth(formTargetMonth);
   const container = document.getElementById("dateCheckboxes");
   container.innerHTML = "";
 
   const allLabel = document.createElement("label");
-  allLabel.innerHTML = `<input type="checkbox" id="availableAll" /> Jag kan jobba ALLA datum :D`;
+  allLabel.innerHTML = `<input type="checkbox" id="availableAll" ${allChecked ? "checked" : ""} /> ${t("availableAllLabel")}`;
   container.appendChild(allLabel);
 
   dates.forEach(dt => {
+    const isChecked = checkedDates.includes(dt.iso);
     const lbl = document.createElement("label");
-    lbl.innerHTML = `<input type="checkbox" class="dateCheck" value="${dt.iso}" /> ${dt.label}`;
+    lbl.innerHTML = `<input type="checkbox" class="dateCheck" value="${dt.iso}" ${isChecked ? "checked" : ""} ${allChecked ? "disabled" : ""} /> ${dt.label}`;
     container.appendChild(lbl);
   });
 
@@ -145,6 +293,29 @@ function initForm() {
     });
   });
 
+  // Uppdatera platshållartexten i namnlistan
+  const placeholderOpt = document.querySelector("#nameSelect option[value='']");
+  if (placeholderOpt) {
+    placeholderOpt.textContent = t("selectNamePlaceholder");
+  }
+}
+
+function initForm() {
+  const dayOfMonth = today.getDate();
+  const formCard = document.getElementById("formCard");
+  const formClosedMsg = document.getElementById("formClosedMsg");
+
+  if (dayOfMonth > 20) {
+    formCard.style.display = "none";
+    formClosedMsg.style.display = "block";
+    return;
+  }
+
+  formCard.style.display = "block";
+  formClosedMsg.style.display = "none";
+
+  updateFormLanguage();
+
   // När användaren väljer sitt namn i dropdown: hämta eventuellt tidigare svar
   document.getElementById("nameSelect").addEventListener("change", async (e) => {
     const selectedName = e.target.value;
@@ -152,23 +323,20 @@ function initForm() {
 
     const docId = `${formTargetMonth}_${selectedName.replace(/\s+/g, '_')}`;
     const statusEl = document.getElementById("formStatus");
-    statusEl.textContent = "Hämtar ditt tidigare svar...";
+    statusEl.textContent = t("statusFetching");
 
     try {
       const doc = await db.collection("submissions").doc(docId).get();
       if (doc.exists) {
         const data = doc.data();
         
-        // 1. Sätt antal pass
         const shiftRadio = document.querySelector(`input[name="shifts"][value="${data.shifts}"]`);
         if (shiftRadio) shiftRadio.checked = true;
 
-        // Visa/dölj frikortstext
         document.getElementById("frikortMotivering").style.display =
           data.shifts === "frikort" ? "block" : "none";
         document.getElementById("frikortText").value = data.frikortText || "";
 
-        // 2. Sätt datum
         const unavailable = data.unavailable || [];
         if (unavailable.length === 0) {
           document.getElementById("availableAll").checked = true;
@@ -184,9 +352,8 @@ function initForm() {
           });
         }
 
-        statusEl.textContent = "ℹ️ Ditt tidigare inskickade svar har laddats in. Du kan ändra och skicka in igen.";
+        statusEl.textContent = t("statusLoaded");
       } else {
-        // Återställ formuläret om inget tidigare svar finns
         document.querySelector('input[name="shifts"][value="1"]').checked = true;
         document.getElementById("frikortMotivering").style.display = "none";
         document.getElementById("frikortText").value = "";
@@ -224,9 +391,8 @@ document.getElementById("availabilityForm").addEventListener("submit", async (e)
   const frikortText = document.getElementById("frikortText").value.trim();
 
   const statusEl = document.getElementById("formStatus");
-  statusEl.textContent = "Sparar...";
+  statusEl.textContent = t("statusSaving");
 
-  // Unikt dokument-ID per person och månad (skriver över gamla svar)
   const docId = `${formTargetMonth}_${name.replace(/\s+/g, '_')}`;
 
   try {
@@ -238,10 +404,10 @@ document.getElementById("availabilityForm").addEventListener("submit", async (e)
       frikortText: shifts === "frikort" ? frikortText : "",
       timestamp: firebase.firestore.FieldValue.serverTimestamp()
     });
-    statusEl.textContent = "✅ Ditt svar har sparats/uppdaterats!";
+    statusEl.textContent = t("statusSaved");
   } catch (err) {
     console.error(err);
-    statusEl.textContent = "❌ Något gick fel, försök igen.";
+    statusEl.textContent = t("statusError");
   }
 });
 
@@ -260,20 +426,22 @@ function renderMonthBlock(elId, key, data) {
   if (!data) {
     const nextKey = addMonthsToKey(currentKey, 1);
     if (key >= nextKey && today.getDate() < 21) {
-      el.innerHTML = `<div class="card muted">Nästa månads schema publiceras den 21:a.</div>`;
+      el.innerHTML = `<div class="card muted">${t("nextMonthPublished")}</div>`;
     } else {
-      el.innerHTML = `<div class="card muted">Inget schema tillgängligt för denna månad.</div>`;
+      el.innerHTML = `<div class="card muted">${t("noScheduleAvailable")}</div>`;
     }
     return;
   }
 
   let html = `<div class="month-header current">${monthKeyToName(key)}</div>`;
   data.days.forEach(day => {
+    const saName = (day.servering === "Ej tillsatt" || !day.servering) ? t("unassigned") : day.servering;
     html += `<div class="shift-card">
       <div class="shift-date">${formatDateNice(day.date)}${day.event ? " – " + day.event : ""} ${day.time ? `<span class="muted small">(${day.time})</span>` : ""}</div>`;
-    html += `<div class="shift-role"><span>Serveringsansvarig</span><span><strong>${day.servering || "–"}</strong></span></div>`;
+    html += `<div class="shift-role"><span>${t("roleSA")}</span><span><strong>${saName}</strong></span></div>`;
     (day.barlagare || []).forEach((b, i) => {
-      html += `<div class="shift-role"><span>Barlagare ${i+1}</span><span>${b || "–"}</span></div>`;
+      const barName = (b === "Ej tillsatt" || !b) ? t("unassigned") : b;
+      html += `<div class="shift-role"><span>${t("roleBar")} ${i+1}</span><span>${barName}</span></div>`;
     });
     html += `</div>`;
   });
@@ -283,7 +451,7 @@ function renderMonthBlock(elId, key, data) {
 async function displaySelectedMonth(key) {
   const container = document.getElementById("selectedMonthBlock");
   if (container) {
-    container.innerHTML = `<div class="card muted">Laddar schema...</div>`;
+    container.innerHTML = `<div class="card muted">${t("loadingSchedule")}</div>`;
   }
 
   const nextKey = addMonthsToKey(currentKey, 1);
@@ -298,10 +466,11 @@ async function displaySelectedMonth(key) {
   renderMonthBlock("selectedMonthBlock", key, data);
 }
 
-function initScheduleSelect() {
+function updateScheduleLanguage() {
   const select = document.getElementById("scheduleMonthSelect");
   if (!select) return;
 
+  const selectedVal = select.value || currentKey;
   select.innerHTML = "";
 
   for (let d = -6; d <= 3; d++) {
@@ -309,40 +478,44 @@ function initScheduleSelect() {
     const opt = document.createElement("option");
     opt.value = key;
     opt.textContent = monthKeyToName(key);
-    if (key === currentKey) {
+    if (key === selectedVal) {
       opt.selected = true;
     }
     select.appendChild(opt);
   }
 
+  displaySelectedMonth(selectedVal);
+}
+
+function initScheduleSelect() {
+  const select = document.getElementById("scheduleMonthSelect");
+  if (!select) return;
+
+  updateScheduleLanguage();
+
   select.addEventListener("change", (e) => {
     displaySelectedMonth(e.target.value);
   });
-
-  displaySelectedMonth(currentKey);
 }
 
 /* ============================================================
    6. SLUMPNING AV SCHEMA MED ÖNSKADE PASS & KAN EJ-RESPEKT
    ============================================================ */
 async function generateAutoSchedule(key) {
-  // Säkerställ att vi har den mest uppdaterade listan över barlaget från Firestore
   await loadTeamData();
 
   const dates = getShiftDatesInMonth(key);
   const snap = await db.collection("submissions").where("month", "==", key).get();
   
-  // Mappa inkomna svar per namn (om en person svarat flera gånger gäller det senaste)
   const submissionsMap = {};
   snap.forEach(doc => {
     const data = doc.data();
     submissionsMap[data.name] = data;
   });
 
-  // Skapa tillgänglighetsprofil för alla aktiva barlagare
   const people = currentAlla.map(name => {
     const sub = submissionsMap[name];
-    let targetShifts = 1; // Standard om inget svar skickats in: önskar 1 pass
+    let targetShifts = 1;
     let unavailable = [];
 
     if (sub) {
@@ -363,17 +536,13 @@ async function generateAutoSchedule(key) {
     };
   });
 
-  // Sorteringsfunktion för att prioritera rätt personer
   function compareCandidates(a, b) {
-    // 1. Kolla om någon ännu inte har nått sitt önskade antal pass
     const aNeedsMore = a.assignedShifts < a.targetShifts;
     const bNeedsMore = b.assignedShifts < b.targetShifts;
 
-    if (aNeedsMore && !bNeedsMore) return -1; // a går före b
-    if (!aNeedsMore && bNeedsMore) return 1;  // b går före a
+    if (aNeedsMore && !bNeedsMore) return -1;
+    if (!aNeedsMore && bNeedsMore) return 1;
 
-    // 2. Om båda behöver mer (eller båda redan fått sitt önskemål),
-    // prioritera den som har lägst tilldelat i förhållande till sitt önskemål
     const aRatio = a.targetShifts > 0 ? (a.assignedShifts / a.targetShifts) : 1;
     const bRatio = b.targetShifts > 0 ? (b.assignedShifts / b.targetShifts) : 1;
 
@@ -381,12 +550,10 @@ async function generateAutoSchedule(key) {
       return aRatio - bRatio;
     }
 
-    // 3. Om kvoten är lika, välj den med absolut färst tilldelade pass
     if (a.assignedShifts !== b.assignedShifts) {
       return a.assignedShifts - b.assignedShifts;
     }
 
-    // 4. Slumpa vid helt lika villkor
     return Math.random() - 0.5;
   }
 
@@ -397,9 +564,6 @@ async function generateAutoSchedule(key) {
     const barCount = isOnsdag ? 2 : 3;
     const time = isOnsdag ? "17:30-22:00" : "20:30-02:00";
 
-    // ----------------------------------------------------
-    // 1. Välj Serveringsansvarig (SA)
-    // ----------------------------------------------------
     let availableSA = people.filter(p => p.isSA && !p.unavailable.includes(dt.iso) && p.targetShifts > 0);
     availableSA.sort(compareCandidates);
 
@@ -411,9 +575,6 @@ async function generateAutoSchedule(key) {
       chosenSA.assignedShifts++;
     }
 
-    // ----------------------------------------------------
-    // 2. Välj Barlagare
-    // ----------------------------------------------------
     let availableBar = people.filter(p => p.name !== saName && !p.unavailable.includes(dt.iso) && p.targetShifts > 0);
     availableBar.sort(compareCandidates);
 
@@ -422,7 +583,6 @@ async function generateAutoSchedule(key) {
       if (availableBar[i]) {
         barlagareNames.push(availableBar[i].name);
         availableBar[i].assignedShifts++;
-        // Sortera om inför nästa plats i samma barpass så att fördelningen vägs direkt
         availableBar = availableBar.filter(p => !barlagareNames.includes(p.name));
         availableBar.sort(compareCandidates);
       } else {
@@ -439,7 +599,6 @@ async function generateAutoSchedule(key) {
     });
   }
 
-  // Spara det skapade schemat i Firestore
   await db.collection("schedules").doc(key).set({
     month: key,
     days: days,
@@ -481,7 +640,7 @@ function updateFormNameSelect() {
   if (!nameSelect) return;
 
   const currentSelection = nameSelect.value;
-  nameSelect.innerHTML = '<option value="" disabled selected>Välj ditt namn...</option>';
+  nameSelect.innerHTML = `<option value="" disabled selected>${t("selectNamePlaceholder")}</option>`;
 
   [...currentAlla].sort((a, b) => a.localeCompare(b, 'sv')).forEach(name => {
     const opt = document.createElement("option");
@@ -504,15 +663,14 @@ async function renderBarlagetLists() {
   currentSA.sort((a, b) => a.localeCompare(b, 'sv'));
   currentAlla.sort((a, b) => a.localeCompare(b, 'sv'));
 
-  // Rendera Serveringsansvariga
   currentSA.forEach(name => {
     const li = document.createElement("li");
     li.innerHTML = `
       <span>${name}</span>
-      <button class="btn-remove" title="Ta bort från serveringsansvariga">–</button>
+      <button class="btn-remove" title="Ta bort">–</button>
     `;
     li.querySelector(".btn-remove").addEventListener("click", async () => {
-      if (confirm(`Vill du ta bort ${name} från Serveringsansvariga?`)) {
+      if (confirm(t("confirmRemoveSA")(name))) {
         currentSA = currentSA.filter(n => n !== name);
         await saveTeamData();
         renderBarlagetLists();
@@ -521,7 +679,6 @@ async function renderBarlagetLists() {
     saUl.appendChild(li);
   });
 
-  // Rendera Hela Barlaget
   currentAlla.forEach(name => {
     const isSA = currentSA.includes(name);
     const li = document.createElement("li");
@@ -529,11 +686,11 @@ async function renderBarlagetLists() {
       <span>${name}</span>
       <div class="member-actions">
         ${isSA ? '<span class="badge">SA</span>' : ''}
-        <button class="btn-remove" title="Ta bort från barlaget">–</button>
+        <button class="btn-remove" title="Ta bort">–</button>
       </div>
     `;
     li.querySelector(".btn-remove").addEventListener("click", async () => {
-      if (confirm(`Vill du ta bort ${name} från Hela Barlaget?`)) {
+      if (confirm(t("confirmRemoveBar")(name))) {
         currentAlla = currentAlla.filter(n => n !== name);
         currentSA = currentSA.filter(n => n !== name);
         await saveTeamData();
@@ -553,7 +710,7 @@ async function initBarlagetTab() {
   const addSaBtn = document.getElementById("addSaBtn");
   if (addSaBtn) {
     addSaBtn.onclick = async () => {
-      const name = prompt("Ange namn på ny Serveringsansvarig:");
+      const name = prompt(t("promptAddSA"));
       if (name && name.trim()) {
         const cleanName = name.trim();
         if (!currentSA.includes(cleanName)) {
@@ -571,7 +728,7 @@ async function initBarlagetTab() {
   const addBarBtn = document.getElementById("addBarBtn");
   if (addBarBtn) {
     addBarBtn.onclick = async () => {
-      const name = prompt("Ange namn på ny Barlagare:");
+      const name = prompt(t("promptAddBar"));
       if (name && name.trim()) {
         const cleanName = name.trim();
         if (!currentAlla.includes(cleanName)) {
@@ -731,6 +888,7 @@ document.getElementById("saveScheduleBtn").addEventListener("click", async () =>
    9. INIT
    ============================================================ */
 async function initApp() {
+  initLanguageSwitcher();
   await initBarlagetTab();
   initForm();
   initScheduleSelect();

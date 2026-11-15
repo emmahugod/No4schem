@@ -260,3 +260,58 @@ th, td {
   align-items: center;
   gap: 8px;
 }
+
+/* ============================================================
+   SPRÅKVÄXLARE (FLAGGOR)
+   ============================================================ */
+.header-top {
+  position: relative;
+  max-width: 700px;
+  margin: 0 auto 14px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.header-top h1 {
+  margin: 0;
+}
+
+.lang-switcher {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 20;
+}
+
+.lang-current,
+.lang-option {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 8px;
+  font-size: 1.35rem;
+  padding: 4px 8px;
+  cursor: pointer;
+  line-height: 1;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.lang-current:hover,
+.lang-option:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.lang-dropdown {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  background: var(--dark);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.lang-dropdown.show {
+  display: block;
+}
