@@ -211,7 +211,6 @@ function addMonthsToKey(key, delta) {
   const d = new Date(y, m - 1 + delta, 1);
   return monthKey(d);
 }
-
 // Hämta alla onsdagar (3) och fredagar (5)
 function getShiftDatesInMonth(key) {
   const [y, m] = key.split("-").map(Number);
@@ -220,6 +219,11 @@ function getShiftDatesInMonth(key) {
   const weekdays = t("weekdays");
 
   while (d.getMonth() === m - 1) {
+    // Om månaden är december (12), hoppa över alla datum efter den 12:e
+    if (m === 12 && d.getDate() > 12) {
+      break;
+    }
+
     const day = d.getDay();
     if (day === 3 || day === 5) {
       const wdName = weekdays[day];
