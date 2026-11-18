@@ -33,33 +33,81 @@
 
   <!-- ================= FLIK 1: FORMULÄR ================= -->
   <section id="tab-form" class="tab-content active">
-    <div class="card" id="formCard">
-      <h2 id="form-title">Formulär</h2>
-      <p id="form-subtitle" class="muted"></p>
+    <div class="card form-card-modern" id="formCard">
+      <div class="form-header-banner">
+        <h2 id="form-title">Formulär</h2>
+        <p id="form-subtitle" class="muted"></p>
+      </div>
 
       <form id="availabilityForm">
-        <label data-i18n="labelName">Ditt namn *</label>
-        <select id="nameSelect" required></select>
-
-        <label data-i18n="labelShifts">Hur många pass vill du jobba denna månad? *</label>
-        <p class="muted small" data-i18n="frikortDesc">Frikort får nyttjas 1 gång per termin – motivera nedan om du väljer frikort.</p>
-        <div class="radio-group" id="shiftsGroup">
-          <label><input type="radio" name="shifts" value="1" checked /> <span data-i18n="shift1">1 pass (Standard)</span></label>
-          <label><input type="radio" name="shifts" value="2" /> <span data-i18n="shift2">2 pass</span></label>
-          <label><input type="radio" name="shifts" value="3+" /> <span data-i18n="shift3">3+ pass</span></label>
-          <label><input type="radio" name="shifts" value="frikort" /> <span data-i18n="shiftFrikort">Frikort</span></label>
+        <!-- Namnval -->
+        <div class="form-section">
+          <label for="nameSelect" class="section-label" data-i18n="labelName">Ditt namn *</label>
+          <div class="select-wrapper">
+            <select id="nameSelect" required></select>
+          </div>
         </div>
 
-        <div id="frikortMotivering" style="display:none;">
-          <label data-i18n="labelFrikortReason">Motivering för frikort</label>
-          <textarea id="frikortText" rows="2"></textarea>
+        <!-- Antal pass (Klickbara kort) -->
+        <div class="form-section">
+          <label class="section-label" data-i18n="labelShifts">Hur många pass vill du jobba denna månad? *</label>
+          <p class="muted small" data-i18n="frikortDesc">Frikort får nyttjas 1 gång per termin – motivera nedan om du väljer frikort.</p>
+          
+          <div class="shift-cards-grid" id="shiftsGroup">
+            <label class="choice-card">
+              <input type="radio" name="shifts" value="1" checked />
+              <div class="choice-content">
+                <span class="choice-icon">🍺</span>
+                <span class="choice-title" data-i18n="shift1">1 pass (Standard)</span>
+              </div>
+            </label>
+
+            <label class="choice-card">
+              <input type="radio" name="shifts" value="2" />
+              <div class="choice-content">
+                <span class="choice-icon">🍻</span>
+                <span class="choice-title" data-i18n="shift2">2 pass</span>
+              </div>
+            </label>
+
+            <label class="choice-card">
+              <input type="radio" name="shifts" value="3+" />
+              <div class="choice-content">
+                <span class="choice-icon">🔥</span>
+                <span class="choice-title" data-i18n="shift3">3+ pass</span>
+              </div>
+            </label>
+
+            <label class="choice-card frikort-card">
+              <input type="radio" name="shifts" value="frikort" />
+              <div class="choice-content">
+                <span class="choice-icon">🌴</span>
+                <span class="choice-title" data-i18n="shiftFrikort">Frikort</span>
+              </div>
+            </label>
+          </div>
         </div>
 
-        <label data-i18n="labelUnavailable">Vilka kvällar kan du INTE jobba? *</label>
-        <p class="muted small" data-i18n="unavailableDesc">Bocka i de datum du inte kan jobba.</p>
-        <div id="dateCheckboxes" class="checkbox-group"></div>
+        <!-- Frikort motivering -->
+        <div id="frikortMotivering" class="form-section slide-down" style="display:none;">
+          <label for="frikortText" class="section-label" data-i18n="labelFrikortReason">Motivering för frikort</label>
+          <textarea id="frikortText" rows="2" placeholder="T.ex. tenta, bortrest..."></textarea>
+        </div>
 
-        <button type="submit" class="btn-primary" data-i18n="btnSubmit">Skicka in min tillgänglighet</button>
+        <!-- Datumval (Interaktiva datum-chips) -->
+        <div class="form-section">
+          <label class="section-label" data-i18n="labelUnavailable">Vilka kvällar kan du INTE jobba? *</label>
+          <p class="muted small" data-i18n="unavailableDesc">Bocka i de datum du inte kan jobba.</p>
+          <div id="dateCheckboxes" class="date-pills-grid"></div>
+        </div>
+
+        <!-- Kommentar -->
+        <div class="form-section">
+          <label for="commentText" class="section-label" data-i18n="labelComment">Något du vill säga?</label>
+          <textarea id="commentText" rows="2"></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary btn-submit-modern" data-i18n="btnSubmit">Skicka in min tillgänglighet</button>
         <p id="formStatus" class="status"></p>
       </form>
     </div>
@@ -132,6 +180,12 @@
         <button class="btn-primary" id="saveScheduleBtn">Spara & Publicera</button>
         <p id="adminStatus" class="status"></p>
       </div>
+
+      <table id="submissionsTable">
+          <thead><tr><th>Namn</th><th>Pass</th><th>Kan EJ</th><th>Kommentar / Frikort</th></tr></thead>
+          <tbody></tbody>
+        </table>
+
     </div>
   </section>
 

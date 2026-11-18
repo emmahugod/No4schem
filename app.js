@@ -60,6 +60,7 @@ const TRANSLATIONS = {
     shift3: "3+ pass",
     shiftFrikort: "Frikort",
     labelFrikortReason: "Motivering för frikort",
+    labelComment: "Något du vill säga?",
     labelUnavailable: "Vilka kvällar kan du INTE jobba? *",
     unavailableDesc: "Bocka i de datum du inte kan jobba.",
     availableAllLabel: "Jag kan jobba ALLA datum :D",
@@ -103,6 +104,7 @@ const TRANSLATIONS = {
     shift3: "3+ shifts",
     shiftFrikort: "Frikort (Skip month)",
     labelFrikortReason: "Reason for frikort",
+    labelComment: "Anything you want to say?",
     labelUnavailable: "Which evenings can you NOT work? *",
     unavailableDesc: "Check the dates you are unavailable to work.",
     availableAllLabel: "I can work ALL dates :D",
@@ -141,18 +143,15 @@ function initLanguageSwitcher() {
   const dropdown = document.getElementById("langDropdown");
   const otherBtn = document.getElementById("otherLangBtn");
 
-  // Visa/dölj andra flaggan vid klick på aktiva flaggan
   currentBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     dropdown.classList.toggle("show");
   });
 
-  // Stäng dropdown om man klickar utanför
   document.addEventListener("click", () => {
     dropdown.classList.remove("show");
   });
 
-  // Byt språk vid klick på den andra flaggan
   otherBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     const newLang = otherBtn.dataset.lang;
@@ -178,7 +177,6 @@ function setLanguage(lang) {
     otherBtn.dataset.lang = "sv";
   }
 
-  // Uppdatera alla statiska HTML-element med data-i18n
   document.querySelectorAll("[data-i18n]").forEach(el => {
     const key = el.getAttribute("data-i18n");
     if (TRANSLATIONS[lang][key]) {
@@ -186,7 +184,6 @@ function setLanguage(lang) {
     }
   });
 
-  // Uppdatera dynamiska delar i flikarna Formulär, Schema och Barlaget
   updateFormLanguage();
   updateScheduleLanguage();
   renderBarlagetLists();
@@ -211,7 +208,8 @@ function addMonthsToKey(key, delta) {
   const d = new Date(y, m - 1 + delta, 1);
   return monthKey(d);
 }
-// Hämta alla onsdagar (3) och fredagar (5)
+
+// Hämta alla onsdagar (3) och fredagar (5) – stänger efter 12:e i december
 function getShiftDatesInMonth(key) {
   const [y, m] = key.split("-").map(Number);
   const dates = [];
@@ -219,7 +217,6 @@ function getShiftDatesInMonth(key) {
   const weekdays = t("weekdays");
 
   while (d.getMonth() === m - 1) {
-    // Om månaden är december (12), hoppa över alla datum efter den 12:e
     if (m === 12 && d.getDate() > 12) {
       break;
     }
@@ -271,7 +268,6 @@ function updateFormLanguage() {
   document.getElementById("form-title").textContent = `${t("formTitlePrefix")}${monthKeyToName(formTargetMonth)}`;
   document.getElementById("form-subtitle").textContent = t("formSubtitle");
 
-  // Spara eventuella redan ikryssade rutor innan listan ritas om
   const allChecked = document.getElementById("availableAll")?.checked || false;
   const checkedDates = Array.from(document.querySelectorAll(".dateCheck:checked")).map(cb => cb.value);
 
@@ -297,7 +293,6 @@ function updateFormLanguage() {
     });
   });
 
-  // Uppdatera platshållartexten i namnlistan
   const placeholderOpt = document.querySelector("#nameSelect option[value='']");
   if (placeholderOpt) {
     placeholderOpt.textContent = t("selectNamePlaceholder");
@@ -337,9 +332,11 @@ function initForm() {
         const shiftRadio = document.querySelector(`input[name="shifts"][value="${data.shifts}"]`);
         if (shiftRadio) shiftRadio.checked = true;
 
+        // Visa/dölj frikortstext & kommentar
         document.getElementById("frikortMotivering").style.display =
           data.shifts === "frikort" ? "block" : "none";
         document.getElementById("frikortText").value = data.frikortText || "";
+        document.getElementById("commentText").value = data.commentText || "";
 
         const unavailable = data.unavailable || [];
         if (unavailable.length === 0) {
@@ -361,6 +358,7 @@ function initForm() {
         document.querySelector('input[name="shifts"][value="1"]').checked = true;
         document.getElementById("frikortMotivering").style.display = "none";
         document.getElementById("frikortText").value = "";
+        document.getElementById("commentText").value = "";
         document.getElementById("availableAll").checked = false;
         document.querySelectorAll(".dateCheck").forEach(cb => {
           cb.checked = false;
@@ -393,6 +391,7 @@ document.getElementById("availabilityForm").addEventListener("submit", async (e)
   const unavailable = availableAll ? [] :
     Array.from(document.querySelectorAll(".dateCheck:checked")).map(cb => cb.value);
   const frikortText = document.getElementById("frikortText").value.trim();
+  const commentText = document.getElementById("commentText").value.trim();
 
   const statusEl = document.getElementById("formStatus");
   statusEl.textContent = t("statusSaving");
@@ -406,6 +405,7 @@ document.getElementById("availabilityForm").addEventListener("submit", async (e)
       shifts,
       unavailable,
       frikortText: shifts === "frikort" ? frikortText : "",
+      commentText,
       timestamp: firebase.firestore.FieldValue.serverTimestamp()
     });
     statusEl.textContent = t("statusSaved");
@@ -787,7 +787,13 @@ document.getElementById("loadSubmissionsBtn").addEventListener("click", async ()
     const unavailableStr = (s.unavailable && s.unavailable.length)
       ? s.unavailable.map(formatDateNice).join(", ")
       : "Alla datum";
-    tr.innerHTML = `<td>${s.name}</td><td>${s.shifts}</td><td>${unavailableStr}</td>`;
+    
+    const notes = [];
+    if (s.frikortText) notes.push(`Frikort: ${s.frikortText}`);
+    if (s.commentText) notes.push(s.commentText);
+    const notesStr = notes.length ? notes.join(" | ") : "–";
+
+    tr.innerHTML = `<td>${s.name}</td><td>${s.shifts}</td><td>${unavailableStr}</td><td>${notesStr}</td>`;
     tbody.appendChild(tr);
   });
   document.getElementById("submissionsCard").style.display = "block";
