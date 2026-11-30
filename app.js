@@ -79,6 +79,7 @@ const TRANSLATIONS = {
     roleSA: "Serveringsansvarig",
     roleBar: "Barlagare",
     unassigned: "Ej tillsatt",
+    totalVouchers: "Totalt antal kuponger",
     titleSA: "Serveringsansvariga",
     titleAllBar: "Hela Barlaget",
     promptAddSA: "Ange namn på ny Serveringsansvarig:",
@@ -123,6 +124,7 @@ const TRANSLATIONS = {
     roleSA: "Serving Manager",
     roleBar: "Bartender",
     unassigned: "Unassigned",
+    totalVouchers: "Total number of vouchers",
     titleSA: "Serving Managers",
     titleAllBar: "Full Bar Team",
     promptAddSA: "Enter name of new Serving Manager:",
@@ -423,6 +425,7 @@ async function loadSchedule(key) {
   return doc.exists ? doc.data() : null;
 }
 
+
 function renderMonthBlock(elId, key, data) {
   const el = document.getElementById(elId);
   if (!el) return;
@@ -436,19 +439,37 @@ function renderMonthBlock(elId, key, data) {
     }
     return;
   }
+  let totalShiftsWorked = 0;
 
   let html = `<div class="month-header current">${monthKeyToName(key)}</div>`;
   data.days.forEach(day => {
-    const saName = (day.servering === "Ej tillsatt" || !day.servering) ? t("unassigned") : day.servering;
+    const isSAUnassigned = (day.servering === "Ej tillsatt" || !day.servering);
+    const saName = isSAUnassigned ? t("unassigned") : day.servering;
+    if (!isSAUnassigned) {
+      totalShiftsWorked++;
+    }
+
     html += `<div class="shift-card">
       <div class="shift-date">${formatDateNice(day.date)}${day.event ? " – " + day.event : ""} ${day.time ? `<span class="muted small">(${day.time})</span>` : ""}</div>`;
     html += `<div class="shift-role"><span>${t("roleSA")}</span><span><strong>${saName}</strong></span></div>`;
+    
     (day.barlagare || []).forEach((b, i) => {
-      const barName = (b === "Ej tillsatt" || !b) ? t("unassigned") : b;
+      const isBarUnassigned = (b === "Ej tillsatt" || !b);
+      const barName = isBarUnassigned ? t("unassigned") : b;
+      if (!isBarUnassigned) {
+        totalShiftsWorked++;
+      }
       html += `<div class="shift-role"><span>${t("roleBar")} ${i+1}</span><span>${barName}</span></div>`;
     });
     html += `</div>`;
   });
+
+  const totalVouchers = totalShiftsWorked * 2;
+  html += `<div class="card" style="margin-top: 16px; display: flex; justify-content: space-between; align-items: center; font-weight: 600;">
+    <span>🍔 ${t("totalVouchers")}</span>
+    <span>${totalVouchers} st</span>
+  </div>`;
+
   el.innerHTML = html;
 }
 
