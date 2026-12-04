@@ -211,7 +211,7 @@ function addMonthsToKey(key, delta) {
   return monthKey(d);
 }
 
-// Hämta alla onsdagar (3) och fredagar (5) – stänger efter 12:e i december
+// Hämta alla onsdagar (3) och fredagar (5) – samt specialregler för dec & jan
 function getShiftDatesInMonth(key) {
   const [y, m] = key.split("-").map(Number);
   const dates = [];
@@ -219,17 +219,32 @@ function getShiftDatesInMonth(key) {
   const weekdays = t("weekdays");
 
   while (d.getMonth() === m - 1) {
+    // December: stänger efter den 12:e
     if (m === 12 && d.getDate() > 12) {
       break;
     }
 
+    // Januari: hoppa över alla datum innan den 17:e
+    if (m === 1 && d.getDate() < 17) {
+      d.setDate(d.getDate() + 1);
+      continue;
+    }
+
     const day = d.getDay();
-    if (day === 3 || day === 5) {
+    const isJan17 = (m === 1 && d.getDate() === 17);
+
+    // Ta med onsdagar (3), fredagar (5) samt den 17:e januari
+    if (day === 3 || day === 5 || isJan17) {
       const wdName = weekdays[day];
+      let weekdayType = "fredag";
+      if (day === 3) weekdayType = "onsdag";
+      else if (day === 0) weekdayType = "söndag";
+
       dates.push({
         iso: `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`,
-        label: `${wdName[0].toUpperCase()}${wdName.slice(1)} ${d.getDate()}/${d.getMonth()+1}`,
-        weekday: day === 3 ? "onsdag" : "fredag"
+        label: `${wdName[0].toUpperCase()}${wdName.slice(1)} ${d.getDate()}/${d.getMonth()+1}${isJan17 ? " (Välkomstdag)" : ""}`,
+        weekday: weekdayType,
+        defaultEvent: isJan17 ? "Välkomstdag" : ""
       });
     }
     d.setDate(d.getDate() + 1);
